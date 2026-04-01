@@ -1,0 +1,37 @@
+score_accounts:
+  description: >
+    Use the Fetch Customer Data tool to retrieve all account data. Score each account 1-100
+    evaluating: USAGE DECLINE (40% weight), SUPPORT HEALTH (25%), ENGAGEMENT (20%),
+    CONTRACT CONTEXT (15%). Produce a ranked list from highest risk to lowest.
+  expected_output: >
+    A JSON array with account_id, company_name, risk_score, risk_tier, arr_at_risk,
+    top_3_risk_signals, and a 2-sentence rationale for each account. Sorted by risk_score descending.
+  agent: risk_analyst
+
+investigate_risks:
+  description: >
+    For each account scored 60+ from the previous task, use Fetch Account Detail and
+    Fetch Support Ticket Themes tools to investigate root causes. Determine the primary
+    root cause category, evidence, business impact, and competitive threat level.
+  expected_output: >
+    For each high-risk account: account_id, company_name, risk_score, primary_root_cause_category,
+    root_cause_detail, contributing_factors, business_impact_on_customer, competitive_threat_level,
+    and customer_sentiment_summary.
+  agent: root_cause_investigator
+  context:
+    - score_accounts
+
+create_playbooks:
+  description: >
+    Using risk scores and root cause investigations, create a personalised retention playbook
+    for each investigated account. For CRITICAL (80+) include executive escalation and
+    commercial incentives. For HIGH (60-79) focus on targeted resolution and value re-engagement.
+  expected_output: >
+    For each account: account_id, company_name, assigned_csm, urgency_level,
+    immediate_actions (48 hours with draft email/call script), short_term_plan (2 weeks),
+    medium_term_recovery (30-60 days), escalation_triggers, incentive_options (CRITICAL only),
+    and success_criteria.
+  agent: outreach_strategist
+  context:
+    - score_accounts
+    - investigate_risks
